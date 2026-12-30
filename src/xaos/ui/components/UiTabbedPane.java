@@ -10,6 +10,8 @@ import xaos.ui.layout.UiInsets;
 import xaos.ui.layout.UiLinearLayout;
 import xaos.ui.layout.UiSizePolicy;
 import xaos.ui.rendering.UiTextMetrics;
+import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * Reusable tab bar with a single visible content page.
@@ -36,6 +38,23 @@ public final class UiTabbedPane extends UiContainer {
 
     private Placement placement;
     private String selectedTabId;
+    private Consumer<String> onSelectionChanged = id -> {
+    };
+
+    /**
+     * Registers a listener for changes to the selected tab.
+     *
+     * A null ID indicates that no tab is selected.
+     * Passing a null listener removes the callback.
+     */
+    public void setOnSelectionChanged(
+            Consumer<String> listener) {
+
+        onSelectionChanged = listener != null
+                ? listener
+                : id -> {
+                };
+    }
 
     public UiTabbedPane(UiTextMetrics metrics) {
         this(metrics, Placement.TOP);
@@ -98,9 +117,6 @@ public final class UiTabbedPane extends UiContainer {
         return page;
     }
 
-    /**
-     * Switches the visible page without rebuilding it.
-     */
     public boolean selectTab(String id) {
 
         if (!tabs.containsKey(id)) {
@@ -123,7 +139,83 @@ public final class UiTabbedPane extends UiContainer {
         }
 
         invalidateLayout();
+
+        onSelectionChanged.accept(selectedTabId);
+
         return true;
+    }
+
+    /**
+     * Returns the registered tab IDs in display order.
+     */
+    public List<String> tabIds() {
+
+        return List.copyOf(tabs.keySet());
+    }
+
+    /**
+     * Returns the number of registered tabs.
+     */
+    public int tabCount() {
+
+        return tabs.size();
+    }
+
+    /**
+     * Checks whether a tab is registered.
+     */
+    public boolean hasTab(String id) {
+
+        return tabs.containsKey(id);
+    }
+
+    public boolean removeTab(String id) {
+
+        Tab removed = tabs.remove(id);
+
+        if (removed == null) {
+            return false;
+        }
+
+        tabBar.remove(removed.button());
+        pages.remove(removed.page());
+
+        if (Objects.equals(selectedTabId, id)) {
+
+            selectedTabId = null;
+
+            if (!tabs.isEmpty()) {
+
+                selectTab(
+                        tabs.keySet().iterator().next());
+
+            } else {
+
+                onSelectionChanged.accept(null);
+            }
+        }
+
+        invalidateLayout();
+
+        return true;
+    }
+
+    public void clearTabs() {
+
+        boolean hadSelection = selectedTabId != null;
+
+        tabBar.clear();
+        pages.clear();
+
+        tabs.clear();
+
+        selectedTabId = null;
+
+        invalidateLayout();
+
+        if (hadSelection) {
+            onSelectionChanged.accept(null);
+        }
     }
 
     public String selectedTabId() {

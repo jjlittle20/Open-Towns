@@ -130,6 +130,10 @@ import xaos.ui.theme.BasicUiTheme;
 import xaos.ui.theme.ClassicTownsTheme;
 import xaos.ui.theme.UiThemeRegistry;
 import xaos.ui.integration.RightMenuController;
+import xaos.ui.integration.UiMaterialsController;
+import xaos.ui.integration.UiMaterialsWindowPreview;
+import xaos.ui.layout.UiRect;
+import xaos.ui.rendering.UiSprite;
 
 public final class Game {
 
@@ -418,10 +422,76 @@ public final class Game {
 							item,
 							Game.getCurrentTask(),
 							gameplayMenus));
+	private static UiMaterialsController materialsController;
 	private static final GameplayUiController GAMEPLAY_UI = new GameplayUiController(
 			RIGHT_MENU,
 			BOTTOM_TOOLBAR,
 			Game::createLeftProductionController);
+
+	/**
+	 * Creates the modern Materials controller using
+	 * the currently loaded gameplay definitions.
+	 */
+	private static UiMaterialsController createMaterialsController() {
+
+		UiLegacyIconSprites icons = UiLegacyIconSprites.fromGraphicsIni();
+
+		// An unresolved atlas is intentionally not rendered.
+		// Item names and quantities remain available.
+		UiSprite fallback = new UiSprite(
+				"materials-missing-icon",
+				new UiRect(0, 0, 32, 32));
+
+		return new UiMaterialsController(
+				UI_SYSTEM,
+				TownsUiTextMetrics.INSTANCE,
+
+				gameplayMenus.requireMenu(
+						UiMaterialsWindowPreview.ROOT_MENU),
+
+				id -> icons.resolve(
+						new UiGameplayMenuResolver.IconReference(
+								id,
+								UiGameplayMenuResolver.IconType.ITEM)),
+
+				fallback,
+
+				Messages::getString);
+	}
+
+	/**
+	 * Opens or closes the modern Materials window.
+	 */
+	public static void toggleMaterialsWindow() {
+
+		if (getWorld() == null
+				|| getPanelMainMenu() == null
+				|| getPanelMainMenu().isActive()
+				|| gameplayMenus == null) {
+
+			return;
+		}
+
+		if (materialsController == null) {
+
+			materialsController = createMaterialsController();
+		}
+
+		materialsController.toggle();
+	}
+
+	/**
+	 * Discards the Materials window and its world data.
+	 */
+	private static void disposeMaterialsController() {
+
+		if (materialsController != null) {
+
+			materialsController.dispose();
+
+			materialsController = null;
+		}
+	}
 
 	private static LeftProductionController createLeftProductionController(
 			MenuManager menus) {
@@ -502,7 +572,7 @@ public final class Game {
 	}
 
 	private static void reloadGameplayMenus() {
-
+		disposeMaterialsController();
 		// Load the new built-in menu registry and
 		// modern mod extensions as before.
 		gameplayMenus = ModUiMenuLoader.load(
@@ -1917,7 +1987,19 @@ public final class Game {
 					modErrorsWindow.toggle();
 					continue;
 				}
+				// ------------------------------------------------------------
+				// Temporary shortcut: modern Materials window
+				// ------------------------------------------------------------
 
+				if (iKEY == Keyboard.KEY_F9
+						&& typingPanel == null
+						&& getWorld() != null
+						&& !getPanelMainMenu().isActive()) {
+
+					toggleMaterialsWindow();
+
+					continue;
+				}
 				// --------------------------------------------------------
 				// Original Towns main menu
 				// --------------------------------------------------------
@@ -2129,7 +2211,22 @@ public final class Game {
 					// Docking margins
 					Game::xmlRightPanelInsets,
 					Game::xmlLeftPanelInsets);
+			// ------------------------------------------------------------
+			// Modern Materials window
+			// ------------------------------------------------------------
 
+			if (materialsController != null) {
+
+				if (getWorld() != null
+						&& !getPanelMainMenu().isActive()) {
+
+					materialsController.refreshIfOpen();
+
+				} else {
+
+					disposeMaterialsController();
+				}
+			}
 			// --------------------------------------------------------
 			// Application input focus
 			// --------------------------------------------------------
@@ -3109,6 +3206,8 @@ public final class Game {
 	}
 
 	public static void exitToMainMenu() {
+		disposeMaterialsController();
+
 		AStarQueue.exit();
 		while (!AStarQueue.isExitOK()) {
 			try {

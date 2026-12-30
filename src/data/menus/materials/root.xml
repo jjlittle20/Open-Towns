@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+    Modern Materials window.
+
+    XML defines the window structure.
+    Material categories and items are supplied
+    dynamically from the existing material definitions.
+-->
+
+<menu
+    id="game.materials.root"
+    title="Materials">
+
+    <tabs
+        id="game.materials.tabs"
+        placement="top">
+
+    </tabs>
+
+</menu>

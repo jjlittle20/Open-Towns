@@ -37,9 +37,8 @@ public final class MenuTabsDefinition implements MenuContentDefinition {
         this.id = id;
         this.placement = Objects.requireNonNull(placement, "placement");
         this.tabs = List.copyOf(Objects.requireNonNull(tabs, "tabs"));
-        if (this.tabs.isEmpty()) {
-            throw new IllegalArgumentException("Tabs group cannot be empty: " + id);
-        }
+        // Empty tab groups are permitted because their tabs
+        // may be populated dynamically from gameplay data.
         Set<String> ids = new HashSet<>();
         for (MenuTabDefinition tab : this.tabs) {
             if (!ids.add(tab.getId())) {
