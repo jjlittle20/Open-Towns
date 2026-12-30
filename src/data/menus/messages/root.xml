@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+    Modern Messages window.
+
+    XML defines the window structure.
+    Java supplies the dynamic message history.
+
+    Stable IDs allow mods to target individual
+    tabs and extend the menu later.
+-->
+
+<menu
+    id="game.messages.root"
+    title="Messages">
+
+    <tabs
+        id="game.messages.tabs"
+        placement="top">
+
+        <tab
+            id="game.messages.announcements"
+            title="Announcements" />
+
+        <tab
+            id="game.messages.combat"
+            title="Combat" />
+
+        <tab
+            id="game.messages.heroes"
+            title="Heroes" />
+
+        <tab
+            id="game.messages.system"
+            title="System" />
+
+    </tabs>
+
+</menu>

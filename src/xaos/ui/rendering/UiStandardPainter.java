@@ -5,6 +5,7 @@ import java.util.Objects;
 import xaos.ui.components.UiButton;
 import xaos.ui.components.UiCycleButton;
 import xaos.ui.components.UiLabel;
+import xaos.ui.components.UiMessageRow;
 import xaos.ui.components.UiScrollBar;
 import xaos.ui.components.UiSlider;
 import xaos.ui.components.UiTextField;
@@ -77,6 +78,50 @@ public final class UiStandardPainter
             // --------------------------------------------------------
             // Labels
             // --------------------------------------------------------
+
+        } else if (element instanceof UiMessageRow row) {
+
+            UiRect bounds = row.bounds();
+
+            // Interactive messages receive a subtle
+            // highlight when hovered or pressed.
+            if (row.enabled()
+                    && (row.hovered() || row.pressed())) {
+
+                UiColor highlight = theme.focusColor();
+
+                renderer.fillRect(
+                        bounds,
+                        UiColor.rgba(
+                                highlight.red(),
+                                highlight.green(),
+                                highlight.blue(),
+                                row.pressed() ? 55 : 25));
+            }
+
+            int x = bounds.x() + row.padding().left();
+            int y = bounds.y() + row.padding().top();
+
+            for (String line : row.wrappedLines(bounds.width())) {
+
+                renderer.drawText(
+                        line,
+                        new UiPoint(x, y),
+                        row.textColor());
+
+                y += row.lineHeight();
+            }
+
+            // Preserve normal keyboard focus rendering.
+            if (system.input()
+                    .focusManager()
+                    .isFocused(row)) {
+
+                UiFocusPainter.paint(
+                        row,
+                        renderer,
+                        theme.focusColor());
+            }
 
         } else if (element instanceof UiLabel label) {
 
