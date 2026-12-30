@@ -21,6 +21,11 @@ import xaos.ui.components.UiItemGrid;
 import xaos.ui.components.UiScrollContainer;
 import xaos.ui.core.UiContainer;
 import xaos.ui.rendering.UiSprite;
+import xaos.ui.components.UiButton;
+import xaos.ui.components.UiButtonAppearance;
+import xaos.ui.layout.UiSize;
+import xaos.ui.layout.UiInsets;
+import xaos.ui.components.UiItemCellAppearance;
 
 /**
  * Modern Materials window.
@@ -47,9 +52,13 @@ public final class UiMaterialsWindowPreview {
     private final UiWindow window;
 
     private final UiTabbedPane tabs;
-    private static final int CELL_WIDTH = 80;
-    private static final int CELL_HEIGHT = 40;
+    private static final int CATEGORY_BUTTON_SIZE = 64;
+    private static final int CATEGORY_ICON_SIZE = 48;
+    private static final int CELL_WIDTH = 64;
+    private static final int CELL_HEIGHT = 64;
     private static final int CELL_SPACING = 4;
+
+    private static final int ITEM_ICON_SIZE = 48;
 
     private final Map<String, UiItemGrid> grids = new LinkedHashMap<>();
 
@@ -148,7 +157,7 @@ public final class UiMaterialsWindowPreview {
                 metrics,
                 UiTabbedPane.Placement.valueOf(
                         group.getPlacement().name()));
-
+        tabs.setDistributedTabs(true);
         window.content().add(tabs);
         tabs.setOnSelectionChanged(id -> {
 
@@ -242,10 +251,32 @@ public final class UiMaterialsWindowPreview {
                         category.id(),
                         category.name());
 
-                tabs.tabButton(category.id())
-                        .setIcon(
-                                resolveSprite(
-                                        category.iconId()));
+                UiButton categoryButton = tabs.tabButton(category.id());
+
+                categoryButton.setAppearance(
+                        UiButtonAppearance.MENU_ACTION);
+
+                categoryButton.setText("");
+
+                categoryButton.setIcon(
+                        resolveSprite(category.iconId()));
+
+                categoryButton.setIconSize(
+                        new UiSize(
+                                CATEGORY_ICON_SIZE,
+                                CATEGORY_ICON_SIZE));
+
+                categoryButton.setPadding(
+                        UiInsets.all(8));
+
+                categoryButton.setMinimumSize(
+                        new UiSize(
+                                CATEGORY_BUTTON_SIZE,
+                                CATEGORY_BUTTON_SIZE));
+
+                categoryButton.setTooltip(
+                        category.name(),
+                        metrics);
 
                 UiScrollContainer scroll = new UiScrollContainer();
 
@@ -263,6 +294,14 @@ public final class UiMaterialsWindowPreview {
                             resolveSprite(entry.iconId()),
                             entry.quantity(),
                             metrics);
+
+                    cell.setItemAppearance(
+                            UiItemCellAppearance.OVERLAY);
+
+                    cell.setIconSize(
+                            new UiSize(
+                                    ITEM_ICON_SIZE,
+                                    ITEM_ICON_SIZE));
 
                     grid.addItem(cell);
                 }

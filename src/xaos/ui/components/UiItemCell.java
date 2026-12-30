@@ -25,7 +25,7 @@ public final class UiItemCell extends UiButton {
     private int quantity;
 
     private boolean nameVisible;
-
+    private UiItemCellAppearance itemAppearance = UiItemCellAppearance.STANDARD;
     private Runnable action;
 
     public UiItemCell(
@@ -117,6 +117,33 @@ public final class UiItemCell extends UiButton {
     // ------------------------------------------------------------
     // Display options
     // ------------------------------------------------------------
+    /**
+     * Returns the requested item presentation.
+     */
+    public UiItemCellAppearance itemAppearance() {
+
+        return itemAppearance;
+    }
+
+    /**
+     * Changes the item presentation without changing
+     * its identity, quantity or interaction behaviour.
+     */
+    public void setItemAppearance(
+            UiItemCellAppearance appearance) {
+
+        UiItemCellAppearance next = Objects.requireNonNull(
+                appearance, "appearance");
+
+        if (itemAppearance != next) {
+
+            itemAppearance = next;
+
+            updateDisplay();
+
+            invalidateLayout();
+        }
+    }
 
     public boolean nameVisible() {
         return nameVisible;
@@ -136,9 +163,16 @@ public final class UiItemCell extends UiButton {
 
         String quantityText = Integer.toString(quantity);
 
-        setText(nameVisible
-                ? itemName + " (" + quantityText + ")"
-                : quantityText);
+        if (itemAppearance == UiItemCellAppearance.OVERLAY) {
+
+            setText(quantityText);
+
+        } else {
+
+            setText(nameVisible
+                    ? itemName + " (" + quantityText + ")"
+                    : quantityText);
+        }
 
         setTooltip(itemName + "\n" + quantityText);
     }

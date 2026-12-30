@@ -12,6 +12,7 @@ import xaos.ui.layout.UiSizePolicy;
 import xaos.ui.rendering.UiTextMetrics;
 import java.util.List;
 import java.util.function.Consumer;
+import xaos.ui.layout.UiDistributedLayout;
 
 /**
  * Reusable tab bar with a single visible content page.
@@ -37,6 +38,7 @@ public final class UiTabbedPane extends UiContainer {
     private final UiTextMetrics metrics;
 
     private Placement placement;
+    private boolean distributedTabs;
     private String selectedTabId;
     private Consumer<String> onSelectionChanged = id -> {
     };
@@ -251,6 +253,56 @@ public final class UiTabbedPane extends UiContainer {
     }
 
     /**
+     * Returns whether tabs are distributed across
+     * the available tab bar space.
+     */
+    public boolean distributedTabs() {
+
+        return distributedTabs;
+    }
+
+    /**
+     * Enables or disables distributed tab spacing.
+     */
+    public void setDistributedTabs(boolean distributed) {
+
+        if (distributedTabs == distributed) {
+            return;
+        }
+
+        distributedTabs = distributed;
+
+        updateTabBarLayout();
+
+        invalidateLayout();
+    }
+
+    /**
+     * Selects the appropriate layout for the current
+     * placement and distribution settings.
+     */
+    private void updateTabBarLayout() {
+
+        boolean horizontal = placement == Placement.TOP
+                || placement == Placement.BOTTOM;
+
+        if (distributedTabs) {
+
+            tabBar.setLayoutStrategy(
+                    horizontal
+                            ? UiDistributedLayout.HORIZONTAL
+                            : UiDistributedLayout.VERTICAL);
+
+        } else {
+
+            tabBar.setLayoutStrategy(
+                    horizontal
+                            ? UiLinearLayout.HORIZONTAL
+                            : UiLinearLayout.VERTICAL);
+        }
+    }
+
+    /**
      * Repositions the strip while retaining all tabs.
      */
     public void setPlacement(Placement next) {
@@ -271,10 +323,7 @@ public final class UiTabbedPane extends UiContainer {
                         ? UiLinearLayout.VERTICAL
                         : UiLinearLayout.HORIZONTAL);
 
-        tabBar.setLayoutStrategy(
-                horizontal
-                        ? UiLinearLayout.HORIZONTAL
-                        : UiLinearLayout.VERTICAL);
+        updateTabBarLayout();
 
         tabBar.setHorizontalSizePolicy(
                 horizontal
